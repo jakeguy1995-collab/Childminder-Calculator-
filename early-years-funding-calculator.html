@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Early Years Funding Calculator</title>
+<style>
+/* Early Years Funding Calculator - sage, cream and blush theme */
+:root{--cream:#FBF7EE;--cream2:#F3ECDC;--card:#FFFDF8;--sage:#7E9A82;--sage-d:#4F6B55;--sage-l:#DDE7DB;--blush:#F6DDD7;--blush-d:#B5706A;--ink:#2E3B32;--muted:#66736A;--line:#E4DCC9;--btn:#4F6B55;--btn-ink:#fff;--shadow:0 1px 2px rgba(60,70,50,.08),0 6px 18px rgba(60,70,50,.06)}
+@media (prefers-color-scheme:dark){:root{--cream:#1C231F;--cream2:#242D27;--card:#2A342D;--sage:#8FB095;--sage-d:#B9D4BD;--sage-l:#34443A;--blush:#4A3633;--blush-d:#F0B5AD;--ink:#EEF1EA;--muted:#A5B2A8;--line:#3B4840;--btn:#8FB095;--btn-ink:#15201A;--shadow:none}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;font-weight:600;line-height:1.2;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:linear-gradient(135deg,var(--sage-l),var(--blush));padding:22px 16px 18px;border-bottom:1px solid var(--line)}
+.top .in{max-width:900px;margin:0 auto}
+.top h1{font-size:clamp(1.5rem,5.5vw,2.1rem);color:var(--sage-d)}
+.top p{margin:6px 0 0;color:var(--muted);font-weight:600}
+.est{margin:14px 0 0;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blush-d);border-radius:12px;padding:10px 14px;font-size:.92rem}
+.est b{color:var(--blush-d)}
+
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--cream);border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.tabs .wrap{display:contents}
+@media(min-width:700px){.tabs{justify-content:center}.tabs button{flex:0 0 auto}}
+
+.page{max-width:900px;margin:0 auto;padding:16px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin:0 0 16px}
+.card h2{font-size:1.25rem;color:var(--sage-d);margin-bottom:4px}
+.card h3{font-size:1.1rem;color:var(--sage-d);margin-bottom:4px}
+.card h4{font-size:1rem;color:var(--sage-d);margin:18px 0 8px}
+.hint{color:var(--muted);font-size:.88rem;margin:2px 0 0}
+.btn{min-height:44px;padding:8px 18px;border-radius:12px;border:0;background:var(--btn);color:var(--btn-ink);font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.danger{background:var(--blush);color:var(--blush-d);border:1.5px solid var(--blush-d)}
+.btn.small{min-height:38px;padding:6px 12px;font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tab{display:none}.tab.on{display:block}
+details.guide{background:var(--sage-l);border-radius:14px;padding:10px 14px;margin:0 0 14px}
+details.guide summary{cursor:pointer;font-weight:800;color:var(--sage-d);min-height:28px}
+details.guide ol{margin:8px 0 2px;padding-left:20px}
+details.guide li{margin:3px 0}
+
+.pills{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 6px;scrollbar-width:thin}
+.pills button{flex:0 0 auto;min-height:44px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.pills button[aria-pressed=true]{background:var(--blush);border-color:var(--blush-d);color:var(--ink)}
+.pills .add{border-style:dashed;color:var(--sage-d)}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}.grid .wide{grid-column:1/-1}}
+.f label.l{display:block;font-weight:800;font-size:.92rem;margin-bottom:4px}
+.f input[type=text],.f input[type=date],.f input[type=number],.f select{width:100%;min-height:46px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--cream);}
+.f input:focus,.f select:focus{border-color:var(--sage);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--sage) 35%,transparent)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--cream)}
+.seg label{flex:1;position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 8px;text-align:center;font-weight:700;font-size:.92rem;color:var(--muted)}
+.seg input:checked+span{background:var(--btn);color:var(--btn-ink)}
+.seg input:focus-visible+span{outline:3px solid var(--sage);outline-offset:-3px}
+.money{position:relative}.money i{position:absolute;left:12px;top:12px;font-style:normal;color:var(--muted)}.money input{padding-left:26px!important}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat .k{font-size:.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.stat .v{font-family:'Fraunces',Georgia,serif;font-size:1.55rem;font-weight:600;color:var(--sage-d);line-height:1.15;margin-top:2px}
+.stat .s{font-size:.78rem;color:var(--muted);margin-top:2px}
+.stat.hero{background:var(--blush);border-color:var(--blush-d)}
+.stat.hero .v{color:var(--ink)}
+.tw{overflow-x:auto;margin:0 -4px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:500px}
+th,td{padding:8px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:128px}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:800}
+tr.tot td{font-weight:800;border-top:2px solid var(--sage);border-bottom:0;background:var(--sage-l)}
+tr.off td{color:var(--muted)}
+td small{display:block;color:var(--muted);font-size:.78rem;white-space:normal}
+.bar{display:block;height:8px;border-radius:6px;background:var(--cream2);min-width:60px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sage);border-radius:6px}
+.notes{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.notes li{background:var(--blush);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.notes li.info{background:var(--sage-l)}
+.err{background:var(--blush);border-left:5px solid var(--blush-d);border-radius:12px;padding:12px 14px}
+.sum{width:100%;min-height:140px;border-radius:12px;border:1.5px solid var(--line);background:var(--cream);padding:10px;font:13px/1.4 ui-monospace,Menlo,monospace}
+
+.rs table{min-width:0}
+.rs td:first-child{font-weight:700}
+.rs td{padding:8px 6px}
+.rs .money{max-width:130px;margin-left:auto}
+.rs .nm{font-weight:800}
+
+.foot{max-width:900px;margin:0 auto;padding:0 14px 40px;color:var(--muted);font-size:.85rem}
+.foot p{margin:6px 0}
+
+table.wide{min-width:680px}
+.chks{display:flex;flex-wrap:wrap;gap:8px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--cream);cursor:pointer;font-weight:700}
+.chk input{width:20px;height:20px;accent-color:var(--btn)}
+.chk:has(input:checked){background:var(--sage-l);border-color:var(--sage)}
+[hidden]{display:none!important}
+.exb{background:var(--blush);border:1px solid var(--blush-d);border-radius:14px;padding:10px 14px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="top">
+<div class="in">
+<h1>Early Years Funding Calculator</h1>
+<p>England 15 &amp; 30 hour entitlements, worked out for your setting</p>
+<div class="est"><b>Estimates only.</b> These figures are for planning and are not an official funding claim. Your council's own rules, term dates, headcount dates and payment schedule decide what you are actually paid.</div>
+</div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+<button role="tab" data-act="tab" data-tab="children" aria-selected="true">1 · Children</button>
+<button role="tab" data-act="tab" data-tab="totals" aria-selected="false">2 · Totals</button>
+<button role="tab" data-act="tab" data-tab="rates" aria-selected="false">3 · Funding rates</button>
+<button role="tab" data-act="tab" data-tab="charges" aria-selected="false">4 · Your charges</button>
+<button role="tab" data-act="tab" data-tab="terms" aria-selected="false">5 · Terms</button>
+</nav>
+
+<main class="page">
+<div id="exBanner"></div>
+<section id="tab-children" class="tab on" role="tabpanel">
+<details class="guide" id="guide"><summary>How this works (30 seconds)</summary>
+<ol>
+<li><b>Funding rates</b> tab: type in your council's hourly funded rates. Councils differ, so use your own council's figures.</li>
+<li><b>Your charges</b> tab: set your own hourly rate (for hours funding doesn't cover) and any activity charges, by age.</li>
+<li><b>Terms</b> tab: check the term dates and funded weeks match your council's.</li>
+<li><b>Children</b> tab: add each child, then read the estimate under their details.</li>
+<li><b>Totals</b> tab: see funding and your own charges for every child, month by month.</li>
+</ol></details>
+<div class="pills" id="pills" aria-label="Children"></div>
+<div id="childForm"></div>
+<div id="childResults"></div>
+</section>
+
+<section id="tab-totals" class="tab" role="tabpanel">
+<div id="totalsBody"></div>
+</section>
+
+<section id="tab-rates" class="tab" role="tabpanel">
+<div class="card">
+<h2>Local authority hourly rates</h2>
+<p class="hint">Enter what your council pays per funded hour. Rates can differ by the child's age group and by 15 or 30 hours, and every council is different, so replace the sample figures with yours. The age group is worked out from the child's date of birth at the start of each term.</p>
+</div>
+<div id="ratesBody"></div>
+<div class="row"><button class="btn" data-act="addRateSet">+ Add another council's rates</button></div>
+</section>
+
+<section id="tab-charges" class="tab" role="tabpanel">
+<div class="card">
+<h2>Your own charges</h2>
+<p class="hint">The council funds the hours it allocates. Any other hours are charged at your own hourly rate, and activities are charged on top. Both are your own prices, so they aren't part of the funding estimate and are shown separately.</p>
+</div>
+<div id="chargesBody"></div>
+</section>
+
+<section id="tab-terms" class="tab" role="tabpanel">
+<div class="card">
+<h2>Term dates &amp; funded weeks</h2>
+<p class="hint">Edit these to match your council. "Funded weeks" is the number of weeks funded in that term after half-terms and any closures. Most councils fund 38 weeks a year. The sample dates below are only a starting point.</p>
+<div id="termsBody"></div>
+<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="addTerm">+ Add a term or funding period</button></div>
+</div>
+<div class="card">
+<h3>Stretched funding</h3>
+<p class="hint">If a child's funding is stretched, the yearly entitlement is spread over this many weeks (up to 52). Funded hours then show as a smaller weekly figure all year round.</p>
+<div class="f" style="max-width:260px;margin-top:10px"><label class="l" for="stretchWeeks">Stretched over (weeks)</label>
+<input id="stretchWeeks" type="number" inputmode="numeric" min="1" max="52" step="1" data-scope="setting" data-key="stretchWeeks"></div>
+</div>
+<div class="row"><button class="btn ghost small" data-act="resetTerms">Reset terms to sample dates</button></div>
+</section>
+</main>
+
+<footer class="foot">
+<p><b>Estimates, not claims.</b> Your own hourly rate and activity charges are your own pricing, shown beside the funding estimate. Calculations use the rates, dates and hours you enter. Hours are capped at the hours a child attends, funding stops when a child reaches 5 or on the end date you set, and months are spread across each term's calendar days. Figures are rounded for display.</p>
+<p class="row"><button class="btn ghost small" data-act="loadExample" data-confirm="1">Show example data</button><button class="btn ghost small" data-act="clearAll" data-confirm="1">Clear everything and start blank</button></p>
+</footer>
+
+<script>
+/* Funding calculation logic: no DOM access, so it can be tested in Node. */
+const MS=86400000;
+const BANDS={u2:'Under 2',two:'2-year-olds',three:'3 & 4-year-olds'};
+const BAND_ORDER=['u2','two','three'];
+const BASES={day:'per day attended',week:'per week attended',month:'per month'};
+const pd=s=>{if(!s||typeof s!=='string')return null;const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null};
+const days=(a,b)=>b<a?0:Math.round((b-a)/MS)+1;
+const addDays=(t,n)=>t+n*MS;
+const monthStart=t=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)};
+const addMonths=(t,n)=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,1)};
+const overlap=(a1,a2,b1,b2)=>days(Math.max(a1,b1),Math.min(a2,b2));
+function ageMonths(dob,at){const a=new Date(dob),b=new Date(at);let m=(b.getUTCFullYear()-a.getUTCFullYear())*12+(b.getUTCMonth()-a.getUTCMonth());if(b.getUTCDate()<a.getUTCDate())m--;return m}
+function bandFor(m){if(m<9)return'none';if(m<24)return'u2';if(m<36)return'two';if(m<60)return'three';return'ended'}
+/* Age group used for the childminder's own prices: the child's age at the start of each month. */
+function ageBandAt(dob,t){const m=ageMonths(dob,t);return m<24?'u2':m<36?'two':'three'}
+const uid=()=>'x'+Math.random().toString(36).slice(2,8);
+
+/* What she sees first: nothing entered except the standard term structure. */
+function blankState(){
+  return{
+    example:false,
+    stretchWeeks:52,
+    terms:sampleTerms(),
+    rateSets:[{id:uid(),name:'My council\'s rates',rates:{u2:{15:'',30:''},two:{15:'',30:''},three:{15:'',30:''}}}],
+    own:{rates:{u2:'',two:'',three:''}},
+    activities:[],
+    children:[]
+  };
+}
+/* Fictional example data, loaded on request. */
+function defaults(){
+  const r1=uid(),r2=uid(),a1=uid(),a2=uid();
+  return{
+    example:true,
+    stretchWeeks:52,
+    terms:sampleTerms(),
+    rateSets:[
+      {id:r1,name:'Sample Council A (fictional rates)',rates:{u2:{15:'9.20',30:'9.20'},two:{15:'7.80',30:'7.80'},three:{15:'6.40',30:'6.40'}}},
+      {id:r2,name:'Sample Council B (fictional rates)',rates:{u2:{15:'8.90',30:'9.05'},two:{15:'7.55',30:'7.70'},three:{15:'6.25',30:'6.25'}}}
+    ],
+    own:{rates:{u2:'10.00',two:'9.00',three:'8.00'}},
+    activities:[
+      {id:a1,name:'Weekly activities (sample)',basis:'week',amounts:{u2:'1.50',two:'2.00',three:'2.50'}},
+      {id:a2,name:'Music class (sample)',basis:'month',amounts:{u2:'',two:'8.00',three:'10.00'}}
+    ],
+    children:[
+      {id:uid(),name:'Poppy (sample)',dob:'2023-03-14',entitlement:30,fundStart:'2026-09-01',fundEnd:'',days:3,hoursPerDay:9,pattern:'term',rateSet:r1,rateOverride:'',holidayWeeks:10,attendFrom:'',ownRate:'',activities:[a1,a2]},
+      {id:uid(),name:'Arlo (sample)',dob:'2024-06-02',entitlement:30,fundStart:'2026-09-01',fundEnd:'',days:4,hoursPerDay:8,pattern:'stretched',rateSet:r1,rateOverride:'',holidayWeeks:0,attendFrom:'',ownRate:'',activities:[a1]},
+      {id:uid(),name:'Mabel (sample)',dob:'2025-02-20',entitlement:15,fundStart:'2026-09-01',fundEnd:'',days:2,hoursPerDay:6.5,pattern:'term',rateSet:r2,rateOverride:'',holidayWeeks:0,attendFrom:'',ownRate:'',activities:[]},
+      {id:uid(),name:'Finn (sample)',dob:'2023-11-05',entitlement:15,fundStart:'2026-09-01',fundEnd:'',days:3,hoursPerDay:5,pattern:'term',rateSet:r1,rateOverride:'',holidayWeeks:8,attendFrom:'',ownRate:'',activities:[a2]}
+    ]
+  };
+}
+function sampleTerms(){return[
+  {id:uid(),name:'Autumn term 2026',start:'2026-09-01',end:'2026-12-18',weeks:14},
+  {id:uid(),name:'Spring term 2027',start:'2027-01-04',end:'2027-03-26',weeks:11},
+  {id:uid(),name:'Summer term 2027',start:'2027-04-12',end:'2027-07-23',weeks:13}
+]}
+/* Fills in anything missing from data saved by an earlier version. */
+function normalise(S){
+  if(S.example===undefined)S.example=S.children.some(c=>/\(sample\)/.test(c.name||''));
+  if(!S.own||!S.own.rates)S.own={rates:{u2:'',two:'',three:''}};
+  if(!Array.isArray(S.activities))S.activities=[];
+  S.children.forEach(c=>{
+    if(c.holidayWeeks==null)c.holidayWeeks=0;
+    if(c.attendFrom==null)c.attendFrom='';
+    if(c.ownRate==null)c.ownRate='';
+    if(!Array.isArray(c.activities))c.activities=[];
+  });
+  return S;
+}
+
+function calcChild(c,S){
+  const out={ok:false,notes:[],periods:[],months:[],totalHours:0,totalValue:0,weeklyAttended:0,weeklyFunded:0,annualEnt:0,totalWeeks:0,parentPaid:0,
+    privHours:0,privValue:0,actValue:0,ownValue:0,grandTotal:0,actItems:[]};
+  const ent=+c.entitlement===30?30:15;
+  const stretch=c.pattern==='stretched';
+  out.ent=ent;out.stretch=stretch;
+  const nd=Math.max(0,+c.days||0),ph=Math.max(0,+c.hoursPerDay||0);
+  out.weeklyAttended=nd*ph;
+  const terms=S.terms.map(t=>({name:t.name||'Term',s:pd(t.start),e:pd(t.end),w:Math.max(0,+t.weeks||0)})).filter(t=>t.s!=null&&t.e!=null&&t.e>=t.s).sort((a,b)=>a.s-b.s);
+  if(!terms.length){out.error='Add at least one term with valid dates on the Terms tab.';return out}
+  const dob=pd(c.dob),fs=pd(c.fundStart),fe=pd(c.fundEnd);
+  if(dob==null){out.error='Enter a date of birth to see this child\'s estimate.';return out}
+  if(fs==null){out.error='Enter a funding start date to see this child\'s estimate.';return out}
+  const totalWeeks=terms.reduce((a,t)=>a+t.w,0);
+  const sw=Math.min(52,Math.max(1,+S.stretchWeeks||52));
+  out.totalWeeks=totalWeeks;out.sw=sw;
+  out.annualEnt=ent*totalWeeks;
+  out.stretchWeekly=out.annualEnt/sw;
+  out.weeklyFunded=stretch?Math.min(out.weeklyAttended,out.stretchWeekly):Math.min(out.weeklyAttended,ent);
+  out.parentPaid=Math.max(0,out.weeklyAttended-out.weeklyFunded);
+  const yearStart=monthStart(terms[0].s),yearEnd=addDays(addMonths(yearStart,12),-1),yearDays=days(yearStart,yearEnd);
+  const set=S.rateSets.find(r=>r.id===c.rateSet)||S.rateSets[0];
+  const ov=c.rateOverride!==''&&c.rateOverride!=null&&+c.rateOverride>0?+c.rateOverride:null;
+  out.override=ov;out.setName=set?set.name:'';
+  if(dob>Date.UTC(2100,0,1)||dob>Date.now()+MS*366){out.notes.push({t:'warn',m:'The date of birth looks to be in the future. Please check it.'})}
+
+  /* ---- Government funding, period by period ---- */
+  terms.forEach((t,i)=>{
+    const rs=stretch?(i===0?yearStart:t.s):t.s;
+    const re=stretch?(i===terms.length-1?yearEnd:addDays(terms[i+1].s,-1)):t.e;
+    const b=bandFor(ageMonths(dob,t.s));
+    let reason='';
+    if(b==='none')reason='Under 9 months old when this term starts, so not yet funded';
+    if(b==='ended')reason='Aged 5 or over when this term starts, so funding has ended';
+    const as=Math.max(rs,fs),ae=Math.min(re,fe!=null?fe:Infinity);
+    let ad=reason?0:days(as,ae);
+    if(!reason&&ad===0)reason=as>re?'Funding starts after this period':'Funding has ended before this period';
+    const termDays=days(t.s,t.e);
+    const hours=ad===0?0:(stretch?out.weeklyFunded*sw*ad/yearDays:out.weeklyFunded*t.w*ad/termDays);
+    const rate=ov!=null?ov:(b==='none'||b==='ended'||!set?0:(+set.rates[b][ent]||0));
+    const weeks=ad===0?0:(stretch?ad/7:t.w*ad/termDays);
+    out.periods.push({name:t.name,rs,re,ts:t.s,te:t.e,w:t.w,band:b,bandLabel:BANDS[b]||'—',weeks,hours,rate,value:hours*rate,as,ae,ad,reason});
+    if(ad>0&&rate===0)out.notes.push({t:'warn',m:'No hourly rate is set for '+(BANDS[b]||'this age group')+' at '+ent+' hours. Add it on the Funding rates tab (or type an override rate for this child).'});
+  });
+  out.notes=out.notes.filter((n,i,a)=>a.findIndex(x=>x.m===n.m)===i);
+
+  /* ---- Attendance outside funding: "pieces" of hours spread evenly over a date range ---- */
+  const A=out.weeklyAttended;
+  const hw=stretch?0:Math.max(0,+c.holidayWeeks||0);
+  const af=pd(c.attendFrom);
+  const winS=Math.max(yearStart,af!=null?af:fs),winE=Math.min(yearEnd,fe!=null?fe:yearEnd);
+  const pieces=[],gaps=[];let gapTotal=0;
+  const addPiece=(s,e,priv,attW)=>{if(e>=s&&(priv>0||attW>0))pieces.push({s,e,priv,attW})};
+  out.periods.forEach((p,i)=>{
+    if(stretch){
+      const s=Math.max(p.rs,winS),e=Math.min(p.re,winE),ad=days(s,e);
+      if(ad>0){const attW=sw*ad/yearDays;addPiece(s,e,Math.max(0,A*attW-p.hours),attW)}
+    }else{
+      const s=Math.max(p.ts,winS),e=Math.min(p.te,winE),ad=days(s,e),td=days(p.ts,p.te);
+      if(ad>0){const attW=p.w*ad/td;addPiece(s,e,Math.max(0,A*attW-p.hours),attW)}
+      const Rs=i===0?yearStart:p.ts,Re=i===out.periods.length-1?yearEnd:addDays(out.periods[i+1].ts,-1);
+      [[Rs,p.ts-MS],[p.te+MS,Re]].forEach(([gs,ge])=>{if(ge>=gs){gapTotal+=days(gs,ge);gaps.push([Math.max(gs,winS),Math.min(ge,winE)])}});
+    }
+  });
+  if(!stretch&&hw>0&&gapTotal>0)gaps.forEach(([s,e])=>{const d=days(s,e);if(d>0){const w=hw*d/gapTotal;addPiece(s,e,A*w,w)}});
+
+  /* ---- Month by month ---- */
+  const ownRates=(S.own&&S.own.rates)||{};
+  const ownOv=c.ownRate!==''&&c.ownRate!=null&&+c.ownRate>0?+c.ownRate:null;
+  const acts=(S.activities||[]).filter(a=>(c.activities||[]).includes(a.id));
+  out.actItems=acts.map(a=>({id:a.id,name:a.name,basis:a.basis,value:0}));
+  for(let k=0;k<12;k++){
+    const ms=addMonths(yearStart,k),me=addDays(addMonths(yearStart,k+1),-1);
+    let mh=0,mv=0,pH=0,aW=0;
+    out.periods.forEach(p=>{if(p.ad>0){const o=overlap(p.as,p.ae,ms,me);if(o>0){mh+=p.hours*o/p.ad;mv+=p.value*o/p.ad}}});
+    pieces.forEach(pc=>{const o=overlap(pc.s,pc.e,ms,me);if(o>0){const sh=o/days(pc.s,pc.e);pH+=pc.priv*sh;aW+=pc.attW*sh}});
+    const band=ageBandAt(dob,ms);
+    const rate=ownOv!=null?ownOv:(+ownRates[band]||0);
+    const pv=pH*rate;
+    let av=0;
+    acts.forEach((a,j)=>{
+      const amt=+(a.amounts&&a.amounts[band])||0;
+      const v=a.basis==='day'?amt*nd*aW:a.basis==='month'?(aW>0.25?amt:0):amt*aW;
+      out.actItems[j].value+=v;av+=v;
+    });
+    if(pH>0.01&&rate===0)out.notes.push({t:'warn',m:'No hourly rate of your own is set for '+BANDS[band]+'. Add it on the Your charges tab (or type a rate for this child).'});
+    out.months.push({ms,label:new Date(ms).toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'}),hours:mh,value:mv,privHours:pH,privValue:pv,actValue:av,ownValue:pv+av,total:mv+pv+av,band,attWeeks:aW});
+  }
+  out.notes=out.notes.filter((n,i,a)=>a.findIndex(x=>x.m===n.m)===i);
+  out.totalHours=out.periods.reduce((a,p)=>a+p.hours,0);
+  out.totalValue=out.periods.reduce((a,p)=>a+p.value,0);
+  out.privHours=out.months.reduce((a,m)=>a+m.privHours,0);
+  out.privValue=out.months.reduce((a,m)=>a+m.privValue,0);
+  out.actValue=out.months.reduce((a,m)=>a+m.actValue,0);
+  out.ownValue=out.privValue+out.actValue;
+  out.grandTotal=out.totalValue+out.ownValue;
+  out.attWeeks=out.months.reduce((a,m)=>a+m.attWeeks,0);
+
+  const live=out.periods.filter(p=>p.hours>0);
+  for(let i=1;i<live.length;i++){if(live[i].band!==live[i-1].band)out.notes.push({t:'info',m:'Age group changes from '+live[i-1].bandLabel+' to '+live[i].bandLabel+' at '+live[i].name+', so the funded hourly rate changes too.'})}
+  const cap=stretch?out.stretchWeekly:ent;
+  if(out.weeklyAttended===0)out.notes.push({t:'warn',m:'Days or hours attended is zero, so no funded hours can be allocated.'});
+  else if(out.weeklyAttended<cap)out.notes.push({t:'info',m:'This child attends fewer hours than the entitlement, so funded hours are limited to the '+fmtH(out.weeklyAttended)+' hours attended each week.'});
+  if(ph>14)out.notes.push({t:'warn',m:'More than 14 hours per day looks unusual. Please check the hours per day.'});
+  if(nd>7)out.notes.push({t:'warn',m:'More than 7 days per week is not possible. Please check the days attended.'});
+  if(stretch&&totalWeeks&&sw<totalWeeks)out.notes.push({t:'warn',m:'Stretched weeks ('+sw+') is fewer than the funded term weeks ('+totalWeeks+'). Check the Terms tab.'});
+  out.ok=true;
+  return out;
+}
+const fmtH=x=>(Math.round(x*100)/100).toLocaleString('en-GB',{maximumFractionDigits:2});
+const fmtH1=x=>(Math.round(x*10)/10).toLocaleString('en-GB',{maximumFractionDigits:1});
+const GBP=new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'});
+const fmtM=x=>GBP.format(x);
+const fmtD=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+if(typeof module!=='undefined'&&module.exports){module.exports={calcChild,defaults,blankState,sampleTerms,normalise,fmtH,fmtM,ageMonths,bandFor,pd}}
+
+/* Screens and events. Uses the functions in calc.js. */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null,tab='children',sel=null;
+const KEY='efc-childminder-v1';
+const z=(v,f)=>v>0.005?f(v):'—';
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,sel}))}catch(e){}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');return j&&j.S&&Array.isArray(j.S.children)?j:null}catch(e){return null}}
+const cur=()=>S.children.find(c=>c.id===sel)||S.children[0];
+
+function newChild(){
+  return{id:uid(),name:'',dob:'',entitlement:15,fundStart:'',fundEnd:'',days:'',hoursPerDay:'',pattern:'term',rateSet:S.rateSets[0]?S.rateSets[0].id:'',rateOverride:'',holidayWeeks:0,attendFrom:'',ownRate:'',activities:[]};
+}
+const money=(attrs,val,label,ph)=>'<div class="money"><i>£</i><input type="number" inputmode="decimal" min="0" step="0.01" '+(ph?'placeholder="'+ph+'" ':'')+'value="'+esc(val)+'" '+attrs+(label?' aria-label="'+esc(label)+'"':'')+'></div>';
+
+/* ---------- Children tab ---------- */
+function renderPills(){
+  const cc=cur();
+  $('pills').innerHTML=S.children.map(c=>'<button type="button" data-act="sel" data-id="'+c.id+'" aria-pressed="'+(cc&&c.id===cc.id)+'">'+esc(c.name||'Unnamed')+'</button>').join('')+'<button type="button" class="add" data-act="addChild">+ Add child</button>';
+}
+function field(label,help,inner,cls,extra){return'<div class="f '+(cls||'')+'"'+(extra||'')+'><label class="l">'+label+'</label>'+inner+(help?'<p class="hint">'+help+'</p>':'')+'</div>'}
+function renderChildForm(){
+  const c=cur();
+  if(!c){$('childForm').innerHTML='<div class="card"><h2>Add your first child</h2><p class="hint">For the best start, set your council\'s funded rates (Funding rates tab), your own prices (Your charges tab) and check the Terms tab. Then add each child here.</p><div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="addChild">+ Add child</button><button type="button" class="btn ghost" data-act="loadExample" data-confirm="1">Show example data</button></div><p class="hint" style="margin-top:8px">Example data is fictional and replaces anything you have entered.</p></div>';return}
+  const opts=S.rateSets.map(r=>'<option value="'+r.id+'"'+(r.id===c.rateSet?' selected':'')+'>'+esc(r.name)+'</option>').join('');
+  const radio=(key,val,txt,checked,num)=>'<label><input type="radio" name="'+key+c.id+'" value="'+val+'" data-scope="child" data-key="'+key+'"'+(num?' data-num="1"':'')+(checked?' checked':'')+'><span>'+txt+'</span></label>';
+  const actBoxes=S.activities.length?'<div class="chks">'+S.activities.map(a=>'<label class="chk"><input type="checkbox" data-scope="childact" data-id="'+a.id+'"'+((c.activities||[]).includes(a.id)?' checked':'')+'><span>'+esc(a.name)+'</span></label>').join('')+'</div>':'<p class="hint">No activities set up yet. Add them on the Your charges tab.</p>';
+  $('childForm').innerHTML='<div class="card"><h2>Child details</h2><div class="grid" style="margin-top:12px">'
+   +field('Name or nickname','Initials are fine.','<input type="text" value="'+esc(c.name)+'" placeholder="e.g. Ava" data-scope="child" data-key="name" maxlength="40" autocomplete="off">')
+   +field('Date of birth','Sets the age group (and rate) for each term.','<input type="date" value="'+esc(c.dob)+'" data-scope="child" data-key="dob">')
+   +field('Funding entitlement','15 or 30 funded hours a week in term time.','<div class="seg" role="radiogroup" aria-label="Funding entitlement">'+radio('entitlement',15,'15 hours',+c.entitlement===15,1)+radio('entitlement',30,'30 hours',+c.entitlement===30,1)+'</div>')
+   +field('Term-time only or stretched?','Stretched spreads the yearly hours over '+(+S.stretchWeeks||52)+' weeks.','<div class="seg" role="radiogroup" aria-label="Funding pattern">'+radio('pattern','term','Term-time only',c.pattern!=='stretched')+radio('pattern','stretched','Stretched',c.pattern==='stretched')+'</div>')
+   +field('Funding start date','The first day funding applies at your setting.','<input type="date" value="'+esc(c.fundStart)+'" data-scope="child" data-key="fundStart">')
+   +field('Funding end date (optional)','Leave blank unless they leave or start school.','<input type="date" value="'+esc(c.fundEnd)+'" data-scope="child" data-key="fundEnd">')
+   +field('Days attended each week','Half days can be entered as .5','<input type="number" inputmode="decimal" min="0" max="7" step="0.5" value="'+esc(c.days)+'" data-scope="child" data-key="days">')
+   +field('Hours attended each day','For example 8 or 8.5','<input type="number" inputmode="decimal" min="0" max="24" step="0.25" value="'+esc(c.hoursPerDay)+'" data-scope="child" data-key="hoursPerDay">')
+   +field('Local authority rates','Pick which council\'s funded rates apply (Funding rates tab).','<select data-scope="child" data-key="rateSet">'+opts+'</select>')
+   +field('Funded hourly rate override (optional)','Type one flat funded rate instead of the table.',money('data-scope="child" data-key="rateOverride"',c.rateOverride,'','Use rates table'))
+   +'</div></div>'
+   +'<div class="card"><h2>Your own charges</h2><p class="hint">Hours the funding doesn\'t cover are charged at your own hourly rate. Activities are charged on top, by age.</p><div class="grid" style="margin-top:12px">'
+   +field('School-holiday weeks attended','Weeks outside the funded term weeks, charged in full at your own rate.',
+      '<input type="number" inputmode="decimal" min="0" max="52" step="0.5" value="'+esc(c.holidayWeeks)+'" data-scope="child" data-key="holidayWeeks">','',' id="holWrap"'+(c.pattern==='stretched'?' hidden':''))
+   +field('Attending from (optional)','Only if they attend before funding starts.','<input type="date" value="'+esc(c.attendFrom)+'" data-scope="child" data-key="attendFrom">')
+   +field('Your hourly rate for this child (optional)','Leave blank to use your rates by age (Your charges tab).',money('data-scope="child" data-key="ownRate"',c.ownRate,'','Use my rates by age'))
+   +field('Activities this child takes part in','Charges are set by age on the Your charges tab.',actBoxes,'wide')
+   +'</div><div class="row" style="margin-top:14px"><button type="button" class="btn danger small" data-act="delChild" data-confirm="1">Remove this child</button></div></div>';
+}
+function statBox(k,v,s,cls){return'<div class="stat '+(cls||'')+'"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'}
+function notesHtml(r){return r.notes.length?'<ul class="notes">'+r.notes.map(n=>'<li class="'+(n.t==='info'?'info':'')+'">'+esc(n.m)+'</li>').join('')+'</ul>':''}
+function termTable(r){
+  let h='<div class="tw"><table><thead><tr><th>'+(r.stretch?'Funding period':'Term')+'</th><th>Age group</th><th>Weeks</th><th>Funded hrs</th><th>£ / hr</th><th>Value</th></tr></thead><tbody>';
+  r.periods.forEach(p=>{
+    if(p.ad===0){h+='<tr class="off"><td>'+esc(p.name)+'<small>'+esc(p.reason)+'</small></td><td>'+esc(p.bandLabel)+'</td><td>—</td><td>0</td><td>—</td><td>'+fmtM(0)+'</td></tr>'}
+    else h+='<tr><td>'+esc(p.name)+'<small>'+fmtD(p.as)+' – '+fmtD(p.ae)+'</small></td><td>'+esc(p.bandLabel)+'</td><td>'+fmtH1(p.weeks)+'</td><td>'+fmtH(p.hours)+'</td><td>'+fmtM(p.rate)+'</td><td>'+fmtM(p.value)+'</td></tr>';
+  });
+  h+='<tr class="tot"><td>Total</td><td></td><td>'+fmtH1(r.periods.reduce((a,p)=>a+p.weeks,0))+'</td><td>'+fmtH(r.totalHours)+'</td><td></td><td>'+fmtM(r.totalValue)+'</td></tr></tbody></table></div>';
+  return h;
+}
+const sumM=(months,k)=>months.reduce((a,m)=>a+m[k],0);
+function monthTable(months){
+  const mx=Math.max(1,...months.map(m=>m.total));
+  let h='<div class="tw"><table class="wide"><thead><tr><th>Month</th><th>Funded hrs</th><th>Funding</th><th>Your hrs</th><th>Your charges</th><th>Total</th><th></th></tr></thead><tbody>';
+  months.forEach(m=>{
+    const off=m.hours<=0.005&&m.privHours<=0.005&&m.ownValue<=0.005;
+    h+='<tr'+(off?' class="off"':'')+'><td>'+m.label+'</td><td>'+z(m.hours,fmtH)+'</td><td>'+z(m.value,fmtM)+'</td><td>'+z(m.privHours,fmtH)+'</td><td>'+z(m.ownValue,fmtM)+'</td><td><b>'+z(m.total,fmtM)+'</b></td><td style="width:80px"><span class="bar"><i style="width:'+Math.round(m.total/mx*100)+'%"></i></span></td></tr>';
+  });
+  h+='<tr class="tot"><td>Year</td><td>'+fmtH(sumM(months,'hours'))+'</td><td>'+fmtM(sumM(months,'value'))+'</td><td>'+fmtH(sumM(months,'privHours'))+'</td><td>'+fmtM(sumM(months,'ownValue'))+'</td><td>'+fmtM(sumM(months,'total'))+'</td><td></td></tr></tbody></table></div>';
+  return h;
+}
+function renderChildResults(){
+  const c=cur();
+  if(!c){$('childResults').innerHTML='';return}
+  const r=calcChild(c,S);
+  if(!r.ok){$('childResults').innerHTML='<div class="card"><div class="err">'+esc(r.error)+'</div></div>';return}
+  const name=esc(c.name||'This child');
+  const perWeekSub=r.stretch?'average per week, all year':'per term-time week';
+  const items=r.actItems.length?'<p class="hint">Activities: '+r.actItems.map(a=>esc(a.name)+' '+fmtM(a.value)).join(' · ')+'</p>':'';
+  const h='<div class="card"><h2>Estimate for '+name+'</h2>'
+   +'<p class="hint">Estimated, not an official claim. Attends '+fmtH(r.weeklyAttended)+' hrs a week'+(r.parentPaid>0.005?', so about '+fmtH(r.parentPaid)+' hrs a week are not covered by funding.':'.')+'</p>'
+   +'<h4>Government funding</h4><div class="stats">'
+   +statBox('Weekly funded hours',fmtH(r.weeklyFunded),perWeekSub)
+   +statBox('Annual entitlement',fmtH(r.annualEnt)+' hrs',r.ent+' hrs × '+fmtH(r.totalWeeks)+' weeks')
+   +statBox('Funded hours this year',fmtH(r.totalHours),'after start date &amp; attendance')
+   +statBox('Est. annual funding',fmtM(r.totalValue),'from the council')
+   +'</div>'+notesHtml(r)
+   +'<h4>Your own charges</h4><div class="stats">'
+   +statBox('Hours not funded',fmtH(r.privHours),'over the year')
+   +statBox('Hourly charges',fmtM(r.privValue),'at your own rates')
+   +statBox('Activity charges',fmtM(r.actValue),r.actItems.length+' selected')
+   +statBox('Funding + your charges',fmtM(r.grandTotal),'est. total for the year','hero')
+   +'</div>'+items
+   +'<h4>Funding term by term</h4>'+termTable(r)
+   +'<h4>Month by month</h4>'+monthTable(r.months)
+   +'<p class="hint" style="margin-top:8px">Funded hours are spread evenly across each term\'s calendar days'+(r.stretch?' (stretched periods include the holidays)':'')+'. Funding uses '+esc(r.override!=null?'your override of '+fmtM(r.override)+'/hr':r.setName)+'. Your own prices use the child\'s age at the start of each month.</p></div>';
+  $('childResults').innerHTML=h;
+}
+
+/* ---------- Totals tab ---------- */
+let summaryText='';
+function renderTotals(){
+  const rows=S.children.map(c=>({c,r:calcChild(c,S)}));
+  const ok=rows.filter(x=>x.r.ok);
+  if(!rows.length){$('totalsBody').innerHTML='<div class="card"><p>Add a child on the Children tab to see totals.</p></div>';return}
+  const tot=k=>ok.reduce((a,x)=>a+x.r[k],0);
+  const totH=tot('totalHours'),totV=tot('totalValue'),entH=tot('annualEnt'),wkH=tot('weeklyFunded');
+  let h='<div class="card"><h2>Whole setting</h2><p class="hint">Estimated, not an official claim. '+ok.length+' of '+rows.length+' children have complete details and are counted. Funded: '+fmtH(totH)+' of '+fmtH(entH)+' entitlement hours.</p><div class="stats">'
+   +statBox('Est. funding',fmtM(totV),'from the council')
+   +statBox('Hourly charges',fmtM(tot('privValue')),fmtH(tot('privHours'))+' unfunded hrs')
+   +statBox('Activity charges',fmtM(tot('actValue')),'all children')
+   +statBox('Funding + your charges',fmtM(tot('grandTotal')),'est. total for the year','hero')+'</div></div>';
+  h+='<div class="card"><h3>By child</h3><div class="tw"><table class="wide"><thead><tr><th>Child</th><th>Weekly funded</th><th>Funded hrs</th><th>Funding</th><th>Your hrs</th><th>Your charges</th><th>Total</th></tr></thead><tbody>';
+  rows.forEach(({c,r})=>{
+    if(!r.ok)h+='<tr class="off"><td>'+esc(c.name)+'<small>'+esc(r.error)+'</small></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>';
+    else h+='<tr><td>'+esc(c.name)+'<small>'+r.ent+' hrs · '+(r.stretch?'stretched':'term-time')+'</small></td><td>'+fmtH(r.weeklyFunded)+'</td><td>'+fmtH(r.totalHours)+'</td><td>'+fmtM(r.totalValue)+'</td><td>'+fmtH(r.privHours)+'</td><td>'+fmtM(r.ownValue)+'</td><td><b>'+fmtM(r.grandTotal)+'</b></td></tr>';
+  });
+  h+='<tr class="tot"><td>Total</td><td>'+fmtH(wkH)+'</td><td>'+fmtH(totH)+'</td><td>'+fmtM(totV)+'</td><td>'+fmtH(tot('privHours'))+'</td><td>'+fmtM(tot('ownValue'))+'</td><td>'+fmtM(tot('grandTotal'))+'</td></tr></tbody></table></div></div>';
+  if(ok.length){
+    const months=ok[0].r.months.map((m,i)=>{const o={label:m.label};['hours','value','privHours','ownValue','total'].forEach(k=>o[k]=ok.reduce((a,x)=>a+x.r.months[i][k],0));return o});
+    h+='<div class="card"><h3>Monthly allocation &amp; estimated income</h3>'+monthTable(months)+'<p class="hint" style="margin-top:8px">Funding is from the council; your charges are your own hourly rate and activities.</p></div>';
+    h+='<div class="card"><h3>Monthly total by child</h3><div class="tw"><table><thead><tr><th>Month</th>'+ok.map(x=>'<th>'+esc(x.c.name.replace(/\s*\(.*\)/,''))+'</th>').join('')+'<th>All</th></tr></thead><tbody>'
+      +months.map((m,i)=>'<tr><td>'+m.label+'</td>'+ok.map(x=>'<td>'+z(x.r.months[i].total,fmtM)+'</td>').join('')+'<td><b>'+z(m.total,fmtM)+'</b></td></tr>').join('')
+      +'</tbody></table></div></div>';
+    const terms=ok[0].r.periods.map((p,i)=>({name:p.name,hours:ok.reduce((a,x)=>a+x.r.periods[i].hours,0),value:ok.reduce((a,x)=>a+x.r.periods[i].value,0)}));
+    h+='<div class="card"><h3>Funding term by term, all children</h3><div class="tw"><table><thead><tr><th>Term</th><th>Funded hrs</th><th>Est. funding</th></tr></thead><tbody>'
+      +terms.map(t=>'<tr><td>'+esc(t.name)+'</td><td>'+fmtH(t.hours)+'</td><td>'+fmtM(t.value)+'</td></tr>').join('')
+      +'<tr class="tot"><td>Total</td><td>'+fmtH(totH)+'</td><td>'+fmtM(totV)+'</td></tr></tbody></table></div></div>';
+    summaryText='Early years income estimate (not an official claim)\n'+ok.map(({c,r})=>c.name+': funding '+fmtM(r.totalValue)+' ('+fmtH(r.totalHours)+' hrs), your charges '+fmtM(r.ownValue)+', total '+fmtM(r.grandTotal)).join('\n')+'\nAll children: funding '+fmtM(totV)+', your charges '+fmtM(tot('ownValue'))+', total '+fmtM(tot('grandTotal'))+'\n\nBy month (funded hrs / funding / your charges / total):\n'+months.map(m=>m.label+': '+fmtH(m.hours)+' / '+fmtM(m.value)+' / '+fmtM(m.ownValue)+' / '+fmtM(m.total)).join('\n');
+    h+='<div class="card"><h3>Copy a plain-text summary</h3><p class="hint">Handy for pasting into your notes.</p><div class="row" style="margin:10px 0"><button class="btn" data-act="copy">Copy summary</button><span id="copyMsg" class="hint" role="status"></span></div><textarea id="sumBox" class="sum" readonly hidden></textarea></div>';
+  }
+  $('totalsBody').innerHTML=h;
+}
+
+/* ---------- Funding rates tab ---------- */
+function renderRates(){
+  $('ratesBody').innerHTML=S.rateSets.map(r=>{
+    const used=S.children.filter(c=>c.rateSet===r.id).length;
+    return'<div class="card rs"><div class="f"><label class="l">Council or rate set name</label><input type="text" value="'+esc(r.name)+'" data-scope="setname" data-set="'+r.id+'" maxlength="60"></div>'
+     +'<div class="tw" style="margin-top:10px"><table><thead><tr><th>Age group</th><th>15 hrs £/hr</th><th>30 hrs £/hr</th></tr></thead><tbody>'
+     +BAND_ORDER.map(b=>'<tr><td>'+BANDS[b]+'</td>'+[15,30].map(e=>'<td><div class="f">'+money('data-scope="rate" data-set="'+r.id+'" data-band="'+b+'" data-ent="'+e+'"',r.rates[b][e],BANDS[b]+', '+e+' hours, pounds per hour','0.00')+'</div></td>').join('')+'</tr>').join('')
+     +'</tbody></table></div><p class="hint">Used by '+used+' child'+(used===1?'':'ren')+'.</p>'
+     +'<div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="dupRateSet" data-set="'+r.id+'">Duplicate</button>'+(S.rateSets.length>1?'<button class="btn danger small" data-act="delRateSet" data-set="'+r.id+'" data-confirm="1">Delete</button>':'')+'</div></div>';
+  }).join('');
+}
+
+/* ---------- Your charges tab ---------- */
+function renderCharges(){
+  let h='<div class="card rs"><h3>Your hourly rate</h3><p class="hint">Charged for attended hours the funding doesn\'t cover, including school-holiday weeks. The age group is the child\'s age at the start of each month. The sample rates are placeholders.</p>'
+   +'<div class="tw" style="margin-top:10px"><table><thead><tr><th>Age group</th><th>Your £/hr</th></tr></thead><tbody>'
+   +BAND_ORDER.map(b=>'<tr><td>'+BANDS[b]+'</td><td><div class="f">'+money('data-scope="own" data-band="'+b+'"',S.own.rates[b],'Your rate, '+BANDS[b]+', pounds per hour','0.00')+'</div></td></tr>').join('')
+   +'</tbody></table></div></div>';
+  h+='<div class="card"><h3>Activities</h3><p class="hint">Each activity has a charge for each age group and is charged per day attended, per week attended or per month. Tick the activities each child takes part in on the Children tab. Leave an age group blank if it isn\'t charged.</p></div>';
+  if(!S.activities.length)h+='<div class="card"><p class="hint">No activities yet. Tap "+ Add an activity" if you charge for any.</p></div>';
+  h+=S.activities.map(a=>'<div class="card rs"><div class="grid"><div class="f"><label class="l">Activity name</label><input type="text" value="'+esc(a.name)+'" data-scope="actname" data-id="'+a.id+'" maxlength="50"></div>'
+    +'<div class="f"><label class="l">Charged</label><select data-scope="actbasis" data-id="'+a.id+'">'+Object.keys(BASES).map(k=>'<option value="'+k+'"'+(a.basis===k?' selected':'')+'>'+BASES[k]+'</option>').join('')+'</select></div></div>'
+    +'<div class="tw" style="margin-top:10px"><table><thead><tr><th>Age group</th><th>Charge £</th></tr></thead><tbody>'
+    +BAND_ORDER.map(b=>'<tr><td>'+BANDS[b]+'</td><td><div class="f">'+money('data-scope="actamt" data-id="'+a.id+'" data-band="'+b+'"',a.amounts[b],a.name+', '+BANDS[b]+', pounds','0.00')+'</div></td></tr>').join('')
+    +'</tbody></table></div><div class="row" style="margin-top:10px"><button class="btn danger small" data-act="delActivity" data-id="'+a.id+'" data-confirm="1">Delete activity</button></div></div>').join('');
+  h+='<div class="row"><button class="btn" data-act="addActivity">+ Add an activity</button></div>';
+  $('chargesBody').innerHTML=h;
+}
+
+/* ---------- Terms tab ---------- */
+function renderTerms(){
+  $('stretchWeeks').value=S.stretchWeeks;
+  $('termsBody').innerHTML='<div class="grid">'+S.terms.map((t,i)=>'<div class="card" style="margin:0;box-shadow:none;background:var(--cream)"><div class="f"><label class="l">Name</label><input type="text" value="'+esc(t.name)+'" data-scope="term" data-i="'+i+'" data-key="name" maxlength="40"></div>'
+    +'<div class="grid" style="margin-top:10px;grid-template-columns:1fr 1fr"><div class="f"><label class="l">Starts</label><input type="date" value="'+esc(t.start)+'" data-scope="term" data-i="'+i+'" data-key="start"></div><div class="f"><label class="l">Ends</label><input type="date" value="'+esc(t.end)+'" data-scope="term" data-i="'+i+'" data-key="end"></div>'
+    +'<div class="f"><label class="l">Funded weeks</label><input type="number" inputmode="decimal" min="0" max="20" step="0.5" value="'+esc(t.weeks)+'" data-scope="term" data-i="'+i+'" data-key="weeks"></div>'
+    +'<div class="f" style="align-self:end">'+(S.terms.length>1?'<button class="btn danger small" data-act="delTerm" data-i="'+i+'" data-confirm="1">Remove</button>':'')+'</div></div></div>').join('')+'</div>'
+    +'<p id="termNote" class="hint" style="margin-top:12px"></p>';
+  updateTermNote();
+}
+function updateTermNote(){
+  const n=$('termNote');if(!n)return;
+  const tw=S.terms.reduce((a,t)=>a+(+t.weeks||0),0);
+  n.innerHTML='<b>Funded weeks across all terms: '+fmtH(tw)+'.</b> '+(tw===38?'That matches the usual 38 weeks a year.':'Councils usually fund 38 weeks a year, so check this matches yours.')+' The first term\'s start month begins your 12-month year.';
+}
+
+/* ---------- navigation & events ---------- */
+function renderBanner(){
+  $('exBanner').innerHTML=S.example?'<div class="exb"><b>Example data is showing.</b> The children, councils and prices are fictional. <button type="button" class="btn small" data-act="clearAll" data-confirm="1">Clear it and start blank</button></div>':'';
+  const g=$('guide');if(g&&!g.dataset.seen){g.open=!S.children.length;g.dataset.seen='1'}
+}
+function showTab(t){
+  tab=t;renderBanner();
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+  document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
+  if(t==='children'){renderPills();renderChildForm();renderChildResults()}
+  if(t==='totals')renderTotals();
+  if(t==='rates')renderRates();
+  if(t==='charges')renderCharges();
+  if(t==='terms')renderTerms();
+  window.scrollTo({top:0});
+}
+function armed(el){
+  if(!el.dataset.confirm)return true;
+  if(el.dataset.armed){clearTimeout(+el.dataset.armed);el.removeAttribute('data-armed');el.textContent=el.dataset.label;return true}
+  el.dataset.label=el.textContent;el.textContent='Tap again to confirm';
+  el.dataset.armed=String(setTimeout(()=>{el.removeAttribute('data-armed');el.textContent=el.dataset.label},3500));
+  return false;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='tab')return showTab(b.dataset.tab);
+  if(a==='sel'){sel=b.dataset.id;save();return showTab('children')}
+  if(a==='addChild'){const c=newChild();S.children.push(c);sel=c.id;save();return showTab('children')}
+  if(a==='copy'){
+    const box=$('sumBox'),msg=$('copyMsg');
+    const fallback=()=>{box.hidden=false;box.value=summaryText;box.focus();box.select();msg.textContent='Select and copy the text below.'};
+    try{navigator.clipboard.writeText(summaryText).then(()=>{msg.textContent='Copied.'},fallback)}catch(err){fallback()}
+    return;
+  }
+  if(!armed(b))return;
+  if(a==='delChild'){const i=S.children.findIndex(c=>c.id===sel);if(i>-1)S.children.splice(i,1);sel=S.children[0]?S.children[0].id:null;save();showTab('children')}
+  if(a==='addRateSet'){S.rateSets.push({id:uid(),name:'New council rates',rates:{u2:{15:'',30:''},two:{15:'',30:''},three:{15:'',30:''}}});save();renderRates()}
+  if(a==='dupRateSet'){const r=S.rateSets.find(x=>x.id===b.dataset.set);if(r){S.rateSets.push({id:uid(),name:r.name+' copy',rates:JSON.parse(JSON.stringify(r.rates))});save();renderRates()}}
+  if(a==='delRateSet'){const i=S.rateSets.findIndex(x=>x.id===b.dataset.set);if(i>-1&&S.rateSets.length>1){const id=S.rateSets[i].id;S.rateSets.splice(i,1);S.children.forEach(c=>{if(c.rateSet===id)c.rateSet=S.rateSets[0].id});save();renderRates()}}
+  if(a==='addActivity'){S.activities.push({id:uid(),name:'New activity',basis:'week',amounts:{u2:'',two:'',three:''}});save();renderCharges()}
+  if(a==='delActivity'){const id=b.dataset.id;S.activities=S.activities.filter(x=>x.id!==id);S.children.forEach(c=>{c.activities=(c.activities||[]).filter(x=>x!==id)});save();renderCharges()}
+  if(a==='addTerm'){S.terms.push({id:uid(),name:'New term',start:'',end:'',weeks:0});save();renderTerms()}
+  if(a==='delTerm'){S.terms.splice(+b.dataset.i,1);save();renderTerms()}
+  if(a==='resetTerms'){S.terms=sampleTerms();S.stretchWeeks=52;save();renderTerms()}
+  if(a==='loadExample'){S=defaults();sel=S.children[0].id;save();showTab('children')}
+  if(a==='clearAll'){S=blankState();sel=null;save();showTab('children')}
+});
+document.addEventListener('input',e=>{
+  const t=e.target,sc=t.dataset&&t.dataset.scope;if(!sc)return;
+  if(sc==='child'){
+    const c=cur();if(!c)return;
+    c[t.dataset.key]=t.dataset.num?+t.value:t.value;
+    if(t.dataset.key==='pattern'){const hw=$('holWrap');if(hw)hw.hidden=c.pattern==='stretched'}
+    save();renderPills();renderChildResults();
+  }
+  else if(sc==='childact'){const c=cur();if(!c)return;const set=new Set(c.activities||[]);t.checked?set.add(t.dataset.id):set.delete(t.dataset.id);c.activities=[...set];save();renderChildResults()}
+  else if(sc==='rate'){const r=S.rateSets.find(x=>x.id===t.dataset.set);if(r){r.rates[t.dataset.band][t.dataset.ent]=t.value;save()}}
+  else if(sc==='setname'){const r=S.rateSets.find(x=>x.id===t.dataset.set);if(r){r.name=t.value;save()}}
+  else if(sc==='own'){S.own.rates[t.dataset.band]=t.value;save()}
+  else if(sc==='actname'||sc==='actbasis'||sc==='actamt'){
+    const a=S.activities.find(x=>x.id===t.dataset.id);if(!a)return;
+    if(sc==='actname')a.name=t.value;else if(sc==='actbasis')a.basis=t.value;else a.amounts[t.dataset.band]=t.value;
+    save();
+  }
+  else if(sc==='term'){S.terms[+t.dataset.i][t.dataset.key]=t.value;save();updateTermNote()}
+  else if(sc==='setting'){S[t.dataset.key]=t.value;save()}
+});
+
+function start(d){
+  d=d||{};
+  const local=d.S?null:loadLocal();
+  S=normalise(d.S||(local&&local.S)||blankState());
+  sel=d.sel||(local&&local.sel)||(S.children[0]&&S.children[0].id)||null;
+  tab=d.tab||'children';
+  try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({S,sel,tab}))}catch(e){}
+  showTab(tab);
+  window.scrollTo({top:0});
+}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);else start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+
+</script>
+</body>
+</html>
